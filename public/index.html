@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Document</title>
+</head>
+<body>
+    <div class="container">
+        <h1>COMO ESTÁ O CLIMA EM..</h1>
+        <input type="text" id="cidade" placeholder="Digite uma cidade" required />
+        <button onclick="getClima()">Ver clima</button>
+
+        <div class="resultado" id="resultado"></div>
+    </div>
+    
+    <script>
+        async function getClima() {
+            const cidade = document.getElementById("cidade").value;
+            const resultDiv = document.getElementById("resultado");
+
+            if(!cidade){
+                resultDiv.innerHTML = "<p>Por favor, digite uma cidade</p>";
+                return;
+            }
+
+            try{
+                const res = await fetch(`/clima?cidade=${cidade}`);
+                const data =  await res.json();
+
+                if(!data){
+                    resultDiv.innerHTML = `<p>${data}</p>`;
+                    return;
+                }
+
+                resultDiv.innerHTML = `
+                    <h2>Clima em ${data.location.name}, ${data.location.region}</h2>
+                    <p><strong>Temperatura:</strong> ${data.current.temp_c}°C</p>
+                    <p><strong>Condição:</strong> ${data.current.condition.text}</p>
+                    <img src="${data.current.condition.icon}" alt="Ícone do clima">
+                    `;
+            }catch(error){
+                resultDiv.innerHTML = "<p>Erro ao buscar clima</p>";
+            }
+
+        }
+    </script>
+</body>
+</html>
